@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>ZeroTrack ระบบติดตามการแก้ 0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6fa;--card:#fff;--ink:#3b2332;--mute:#86677a;--line:#f5d3e2;--pri:#e0457b;--pri2:#c42f66;--on:#fff;--red:#d93838;--ok:#1f8a5b;--warn:#b26a00;--tint:#ffe8f1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1218;--card:#2a1b23;--ink:#fbe9f1;--mute:#c9a2b6;--line:#46293a;--pri:#ff7aa8;--pri2:#ff9cbf;--on:#2a0f1c;--red:#ff7b7b;--ok:#6fd7a4;--warn:#f2bd5b;--tint:#3a2230;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1218;--card:#2a1b23;--ink:#fbe9f1;--mute:#c9a2b6;--line:#46293a;--pri:#ff7aa8;--pri2:#ff9cbf;--on:#2a0f1c;--red:#ff7b7b;--ok:#6fd7a4;--warn:#f2bd5b;--tint:#3a2230;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;font:17px/1.65 Sarabun,"Noto Sans Thai",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);box-shadow:0 2px 14px rgba(224,69,123,.12);padding:12px 16px 10px;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font:500 1.3rem Mitr,Sarabun,sans-serif}
+.zero{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:var(--on);transform:rotate(-8deg)}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:8px}
+nav{background:var(--tint);border-radius:14px;padding:4px}
+nav button{flex:1;min-height:44px;border:0;background:none;color:var(--ink);border-radius:11px;padding:6px 12px;font:600 .95rem Sarabun,sans-serif;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--card);color:var(--pri);box-shadow:0 2px 8px rgba(224,69,123,.2)}
+main{max-width:900px;margin:0 auto;padding:12px 16px 40px}
+h2{font:500 1.1rem Mitr,Sarabun,sans-serif;margin:22px 0 6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.stat b{display:block;font:500 1.8rem Mitr,sans-serif;color:var(--pri)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px;box-shadow:0 3px 14px rgba(224,69,123,.07)}
+.badge{display:inline-block;padding:2px 12px;border-radius:99px;font-size:.85rem;font-weight:600;background:var(--tint);color:var(--pri)}
+.b-bad{color:var(--red)}.b-ok{color:var(--ok)}.b-warn{color:var(--warn)}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;margin:4px 0 10px}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);outline:0}
+.btn{min-height:46px;background:var(--pri);color:var(--on);border:0;border-radius:14px;padding:8px 20px;font:600 1rem Sarabun,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(224,69,123,.28);transition:transform .1s}
+.btn:hover{background:var(--pri2)}.btn:active{transform:scale(.97)}
+.btn.alt{background:var(--card);color:var(--pri);border:1.5px solid var(--pri);box-shadow:none}.btn.bad{background:none;color:var(--red);border:1.5px solid var(--red);box-shadow:none}
+label.row{background:var(--tint);border-radius:12px;padding:10px 12px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mute{color:var(--mute);font-size:.92rem}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.note{background:var(--tint);border-radius:14px;padding:10px 14px;font-size:.92rem}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pri);color:var(--on);padding:10px 20px;border-radius:99px;font-weight:600;box-shadow:0 6px 20px rgba(224,69,123,.35)}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+.task{background:var(--tint);border-radius:14px;padding:12px 14px;margin-top:10px}
+summary{list-style:none;display:inline-flex;align-items:center;margin-top:10px}summary::-webkit-details-marker{display:none}
+details[open]>summary{background:var(--card);color:var(--pri);box-shadow:none;border:1.5px solid var(--pri);margin-bottom:10px}
+.click{cursor:pointer}.click:hover{border-color:var(--pri)}.go{color:var(--pri);font-weight:600;text-align:right;margin-top:8px}
+.card .stats{grid-template-columns:repeat(auto-fit,minmax(88px,1fr));margin-top:10px}.card .stat b{font-size:1.3rem}
+nav.chips{background:none;padding:0;flex-wrap:wrap}.chips button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card)}.chips button.on{border-color:var(--pri)}
+.line{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}.check{margin:10px 0}
+.auth{max-width:440px;margin:24px auto}.hero{display:flex;gap:12px;align-items:center;margin-bottom:14px;font:500 1.3rem Mitr,sans-serif}.hero .mute{font:400 .9rem Sarabun,sans-serif}
+.link{background:none;border:0;color:var(--pri);font:600 1rem Sarabun,sans-serif;width:100%;padding:12px;cursor:pointer}
+.stu>summary{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;margin:0;cursor:pointer}.stu>summary::after{content:"›";color:var(--pri);font-size:1.3rem;transition:transform .15s}.stu[open]>summary{border:0;margin-bottom:8px}.stu[open]>summary::after{transform:rotate(90deg)}
+.tk{border-top:1px solid var(--line);padding:10px 0;margin-top:6px}
+header{background:linear-gradient(120deg,var(--card) 55%,var(--tint))}
+.logo{height:44px;width:auto}.brand{gap:10px}
+.hero{display:block;text-align:center;margin-bottom:16px}.hero img{height:118px;width:auto;display:block;margin:0 auto 6px}.hero .ht{font:500 1.7rem Mitr,sans-serif;color:var(--pri);line-height:1.2}
+.auth{border-top:6px solid var(--pri);background:linear-gradient(180deg,var(--tint),var(--card) 140px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo,:root:not([data-theme="light"]) .hero img{background:#fff;border-radius:14px;padding:4px}}
+:root[data-theme="dark"] .logo,:root[data-theme="dark"] .hero img{background:#fff;border-radius:14px;padding:4px}
+.more{position:relative}
+.more>summary,details.more[open]>summary{list-style:none;width:40px;height:40px;margin:0;padding:0;justify-content:center;border:0;border-radius:50%;background:none;color:var(--mute);box-shadow:none;font-size:1.5rem;line-height:1;cursor:pointer}
+.more>summary:hover,details.more[open]>summary{background:var(--tint);color:var(--pri)}
+.menu{position:absolute;right:0;top:44px;z-index:3;width:210px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(224,69,123,.2)}
+.menu select{margin:6px 0 8px}
+.av{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--tint);color:var(--pri);display:inline-grid;place-items:center;font:500 1.2rem Mitr,sans-serif;flex:none}
+details.more2>summary,details.more2[open]>summary{background:none;border:0;box-shadow:none;margin:2px 0;padding:0;color:var(--pri);font-weight:600;cursor:pointer;list-style:none}
+.tcard{background:var(--tint);border-radius:14px;padding:12px;margin:6px 0 8px}.ct{margin-top:8px}.sm{min-height:34px;padding:2px 12px;font-size:.9rem;box-shadow:none}
+.sep{border:0;border-top:1px solid var(--line);margin:8px 0}
+.sub{font:600 .95rem Sarabun,sans-serif;color:var(--mute);margin:12px 0 2px}
+.no{flex:none;width:36px;height:36px;border-radius:50%;background:var(--tint);color:var(--pri);display:grid;place-items:center;font:600 1rem Sarabun,sans-serif}
+</style></head><body>
+<header><div class="brand"><img class="logo" src="data:image/png;base64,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" alt="ตราโรงเรียนสมุทรสาครวุฒิชัย">ZeroTrack<span id="who" class="mute" style="margin-left:auto;font:400 .9rem Sarabun,sans-serif"></span><button class="link" style="width:auto;padding:4px 10px" onclick="reloadData()" title="รีเฟรชข้อมูล" aria-label="รีเฟรชข้อมูล">⟳</button></div><nav id="nav"></nav></header>
+<main><div id="view"><p class="mute">กำลังโหลด...</p></div></main>
+<div id="toast" hidden></div>
+<script>setTimeout(function(){if(!window.__zt){document.getElementById('view').innerHTML='<div class="card auth"><b>โหลดระบบไม่สำเร็จ</b><p class="mute">ลองเปิดด้วย Chrome หรือ Safari ปกติ (ไม่ใช่เบราว์เซอร์ในแอป LINE/Facebook และไม่ใช่โหมดส่วนตัว) ตรวจอินเทอร์เน็ต และตรวจว่าเครือข่ายไม่ได้บล็อก gstatic.com แล้วรีเฟรชหน้า</p></div>'}},6000)</script>
+<script>
+
+const LOGO=document.querySelector('.logo').src;
+const hero=sub=>`<div class="hero"><img src="${LOGO}" alt="ตราโรงเรียนสมุทรสาครวุฒิชัย"><div class="ht">ZeroTrack</div><div class="mute">โรงเรียนสมุทรสาครวุฒิชัย</div><div class="mute">${sub}</div></div>`;
+const LV=['ม.1','ม.2','ม.3','ม.4','ม.5','ม.6'],DOMAIN='@school.ac.th';
+const today=new Date().toISOString().slice(0,10),add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const thd=d=>d?new Date(d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'-';
+let D={users:{},posts:[],reqs:[]};
+let SQ=Promise.resolve();const save=()=>{SQ=SQ.then(syncDocs)};
+let ME=null,role='student',auth='login',openPost=null,filt='pending',CONF=null;const OPEN=new Set();
+const $=id=>document.getElementById(id),val=k=>($(k)?.value||'').trim();
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cnt=(a,f)=>a.filter(f).length,U=i=>D.users[i]||{},P=i=>D.posts.find(p=>p.id===i),R=i=>D.reqs.find(r=>r.id===i);
+const TEA=()=>Object.keys(D.users).filter(i=>D.users[i].role==='teacher'),ADV=room=>TEA().filter(t=>U(t).room===room);
+const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('zt:'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const TS=r=>P(r.post).tasks,SB=r=>r.subs||(r.subs={}),sent=r=>TS(r).filter(t=>SB(r)[t.id]).length,okc=r=>TS(r).filter(t=>SB(r)[t.id]?.ok).length;
+const late=r=>r.st==='approved'&&r.pg!=='done'&&TS(r).some(t=>t.due<today&&!SB(r)[t.id]);
+const ST={pending:['รออนุมัติ','b-warn'],approved:['อนุมัติแล้ว','b-ok'],rejected:['ไม่อนุมัติ','b-bad']};
+const badge=(t,c='')=>`<span class="badge ${c}">${t}</span>`;
+const stage=r=>r.st!=='approved'?badge(...ST[r.st]):r.pg==='done'?badge('ผ่านแล้ว','b-ok'):!TS(r).length?badge('รอครูประกาศงาน','b-warn'):badge(`ทำแล้ว ${sent(r)}/${TS(r).length}`,late(r)?'b-bad':'');
+const stats=a=>`<div class="stats">${a.map(([l,v])=>`<div class="stat"><b>${v}</b>${l}</div>`).join('')}</div>`;
+const cnts=id=>{const a=D.reqs.filter(r=>r.post===id);return stats([['ยื่นคำร้อง',a.length],['รออนุมัติ',cnt(a,r=>r.st==='pending')],['กำลังทำ',cnt(a,r=>r.st==='approved'&&r.pg!=='done')],['ผ่านแล้ว',cnt(a,r=>r.pg==='done')]])};
+const opts=(a,s)=>a.map(o=>`<option${o===s?' selected':''}>${o}</option>`).join('');
+const tsel=(id,list)=>`<select id="${id}" style="flex:1;margin:0">${list.map(x=>`<option value="${x}">${esc(U(x).name)}</option>`).join('')}</select>`;
+const fold=(k,sum,body)=>`<details class="card stu"${OPEN.has(k)?' open':''} ontoggle="this.open?OPEN.add('${k}'):OPEN.delete('${k}')"><summary>${sum}</summary>${body}</details>`;
+const stuFields=adv=>`<div class="row"><label style="flex:1">เลขประจำตัว<input id="ai" inputmode="numeric"></label></div><div class="row"><label style="flex:1">คำนำหน้า<select id="apre">${opts(['เด็กชาย','เด็กหญิง','นาย','นางสาว'])}</select></label><label style="flex:2">ชื่อ-นามสกุล<input id="an" placeholder="ไม่ต้องใส่คำนำหน้า"></label></div><div class="row">${adv?`<label style="flex:1">ชั้น<select id="ag">${opts(LV)}</select></label><label style="flex:1">ห้อง<select id="ar">${opts(Array.from({length:12},(_,i)=>String(i+1)))}</select></label>`:''}<label style="flex:1">เลขที่<input id="ano" type="number" min="1" max="60" inputmode="numeric"></label></div><div class="row"><label style="flex:1">รหัสผ่าน<input id="ap" type="password"></label><label style="flex:1">ยืนยันรหัสผ่าน<input id="ap2" type="password"></label></div>`;
+function vAuth(){const reg=auth==='reg';if(auth==='treg')return vTreg();
+ return `<div class="card auth">${hero(reg?'ลงทะเบียนนักเรียน':'ระบบยื่นคำร้องและติดตามการแก้ 0')}${reg?stuFields(true)+'<button class="btn" style="width:100%" onclick="register()">ส่งข้อมูลลงทะเบียน</button><p class="mute">ระบบจะส่งไปให้ครูที่ปรึกษาของห้องที่เลือกตรวจสอบก่อน จึงจะเข้าสู่ระบบได้</p>':'<label>เลขประจำตัวนักเรียน หรือชื่อผู้ใช้/อีเมลครู<input id="ai" autocomplete="username"></label><label>รหัสผ่าน<input id="ap" type="password"></label><button class="btn" style="width:100%" onclick="login()">เข้าสู่ระบบ</button>'}<button class="link" onclick="auth='${reg?'login':'reg'}';render()">${reg?'มีบัญชีแล้ว เข้าสู่ระบบ':'นักเรียนใหม่ ลงทะเบียนที่นี่'}</button>${reg?'':`<button class="link" onclick="auth='treg';render()">ครู สมัครบัญชีที่นี่</button>`}<p class="note">ลองใช้: นักเรียน <b>12345</b>, ครู <b>somchai</b> หรือ <b>malee</b> (ที่ปรึกษา ม.4/2 ร่วมกัน), <b>suda</b>, แอดมิน <b>admin</b> รหัสผ่าน <b>123456</b></p></div>`}
+const RMS=(c)=>opts(Array.from({length:12},(_,i)=>String(i+1)),c),roomOf=k=>val('g'+k)?val('g'+k)+'/'+val('r'+k):'';
+const rsel=(k,cur)=>{const[g,r]=(cur||'').split('/');return `<select id="g${k}" style="flex:1;margin:0" aria-label="ชั้น"><option value="">ไม่เป็นที่ปรึกษา</option>${opts(LV,g)}</select><select id="r${k}" style="flex:1;margin:0" aria-label="ห้อง">${RMS(r)}</select>`};
+function vTreg(){return `<div class="card auth">${hero('สมัครบัญชีครู')}<div class="row"><label style="flex:1">คำนำหน้า<select id="apre">${opts(['นาย','นาง','นางสาว','ดร.'])}</select></label><label style="flex:2">ชื่อ-นามสกุล<input id="an"></label></div><label>อีเมล (ใช้อีเมลส่วนตัวได้)<input id="ae" type="email"></label><label>เป็นครูที่ปรึกษาห้อง</label><div class="row">${rsel('s','')}</div><div class="row" style="margin-top:10px"><label style="flex:1">รหัสผ่าน<input id="ap" type="password"></label><label style="flex:1">ยืนยันรหัสผ่าน<input id="ap2" type="password"></label></div><button class="btn" style="width:100%" onclick="treg()">ส่งข้อมูลสมัคร</button><p class="mute">แอดมินจะตรวจว่าเป็นครูของโรงเรียนและเป็นที่ปรึกษาห้องนั้นจริงก่อน จึงจะเข้าสู่ระบบได้ ใช้อีเมลนี้เป็นชื่อผู้ใช้ตอนเข้าสู่ระบบ</p><button class="link" onclick="auth='login';render()">กลับไปหน้าเข้าสู่ระบบ</button></div>`}
+async function addT(){const n=val('an'),email=val('ae').toLowerCase(),pw=val('ap');
+ if(!n||!/^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(email))return flash('กรอกชื่อและอีเมลให้ถูกต้อง');if(pw.length<6)return flash('รหัสผ่านเริ่มต้นอย่างน้อย 6 ตัว');
+ const app2=FB.initializeApp(app.options,'t'+Date.now()),a2=FB.getAuth(app2);
+ try{const c=await FB.createUserWithEmailAndPassword(a2,email,pw);
+  await FB.setDoc(FB.doc(db,'users',c.user.uid),{role:'teacher',st:'ok',admin:false,name:val('apre')+n,email,want:'',room:roomOf('n'),by:UID,created:FB.serverTimestamp()});
+  await FB.sendEmailVerification(c.user);await FB.signOut(a2);flash('เพิ่มครูแล้ว ส่งอีเมลยืนยันไปที่ '+email);await loadAll();render()}
+ catch(e){flash(emsg(e))}finally{FB.deleteApp(app2)}}
+async function treg(){const n=val('an'),e=val('ae').toLowerCase(),p=$('ap').value;
+ if(!n)return flash('กรอกชื่อ-นามสกุล');if(!/^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(e))return flash('กรอกอีเมลให้ถูกต้อง');if(D.users[e])return flash('อีเมลนี้มีบัญชีแล้ว');if(p.length<6)return flash('รหัสผ่านอย่างน้อย 6 ตัว');if(p!==$('ap2').value)return flash('รหัสผ่านทั้งสองช่องไม่ตรงกัน');
+ D.users[e]={h:await hash(p),role:'teacher',name:val('apre')+n,email:e,want:roomOf('s'),room:'',st:'wait'};save();auth='login';render();flash('ส่งข้อมูลแล้ว รอแอดมินยืนยัน')}
+const contactLines=s=>{const c=s.show||{},L=[['line','LINE ID',s.line],['email','อีเมล',s.cemail||s.email],['loc','สถานที่',s.loc]].filter(x=>x[2]);return L.length?L.map(([k,l,v])=>`<div class="row ct"><span class="mute">${l}</span><b style="flex:1;word-break:break-all">${esc(v)}</b>${c[k]?'':'<span class="mute">ซ่อนจากนักเรียน</span>'}<button class="btn alt sm" data-v="${esc(v)}" onclick="copyTxt(this.dataset.v)">คัดลอก</button></div>`).join(''):'<div class="mute">ครูยังไม่ได้กรอกช่องทางติดต่อ'};
+function studentsByRoom(){const S=Object.keys(D.users).filter(i=>D.users[i].role==='student'&&D.users[i].st==='ok'),rooms=[...new Set(S.map(i=>U(i).room).concat(TEA().map(t=>U(t).room).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,'th',{numeric:true}));
+ return `<h2>นักเรียนทุกห้อง (${S.length})</h2><p class="mute">กดที่ห้องเพื่อดูครูที่ปรึกษาและนักเรียน กด ⋯ ที่ชื่อนักเรียนเพื่อย้ายห้องหรือนำออก</p>`+(rooms.length?rooms.map(rm=>{const L=S.filter(i=>U(i).room===rm).sort((a,b)=>(U(a).no||0)-(U(b).no||0));return fold('m'+rm,`<b style="flex:1">ห้อง ${rm}</b>${badge(L.length+' คน')}`,`<div class="sub">ครูที่ปรึกษา</div>${ADV(rm).map(t=>`<div class="tk">${esc(U(t).name)} <span class="mute">${esc(U(t).email||t)}</span></div>`).join('')||'<div class="mute">ยังไม่มีครูที่ปรึกษา</div>'}<div class="sub">นักเรียน (${L.length})</div>`+(L.map(i=>`<div class="tk row"><span class="no" title="เลขที่">${U(i).no??'-'}</span><div style="flex:1"><b>${esc(U(i).name)}</b><div class="mute">เลขที่ ${U(i).no??'-'} เลขประจำตัว ${i}</div></div>${moveMenu(i,U(i))}</div>${rmBox(i)}`).join('')||'<div class="mute">ยังไม่มีนักเรียน</div>'))}).join(''):'<p class="mute">ยังไม่มีนักเรียน</p>')}
+function vAdmin(){const T=TEA(),wait=T.filter(i=>U(i).st==='wait'),ok=T.filter(i=>!U(i).st||U(i).st==='ok');
+ return `<h2>แอดมิน</h2><p class="mute">จัดการบัญชีครู ยืนยันครู ตั้งห้องที่ปรึกษา และตั้งแอดมิน ครูที่ถูกตั้งเป็นแอดมินจะมีแท็บแอดมินเพิ่มจากแท็บครู และสร้างโพสต์แก้ 0 ได้เหมือนเดิม</p>`+stats([['ครูทั้งหมด',ok.length],['รอยืนยัน',wait.length],['แอดมิน',cnt(ok,i=>U(i).admin)]])
+ +`<details class="card"><summary class="btn">+ เพิ่มครู</summary><div class="row"><label style="flex:1">คำนำหน้า<select id="apre">${opts(['นาย','นาง','นางสาว','ดร.'])}</select></label><label style="flex:2">ชื่อ-นามสกุล<input id="an"></label></div><label>อีเมล (ชื่อผู้ใช้)<input id="ae" type="email"></label><label>เป็นครูที่ปรึกษาห้อง</label><div class="row">${rsel('n','')}</div><label style="margin-top:10px;display:block">รหัสผ่านเริ่มต้น<input id="ap" type="text" placeholder="อย่างน้อย 6 ตัว แจ้งให้ครูเปลี่ยนภายหลัง"></label><button class="btn" onclick="addT()">เพิ่มครู</button></details>`
+ +(wait.length?`<h2>ครูรอยืนยัน (${wait.length})</h2><p class="mute">ตรวจว่าเป็นครูของโรงเรียนจริง และตั้งห้องที่ปรึกษาให้ถูกต้องก่อนกดยืนยัน</p>`+wait.map((i,k)=>{const s=U(i);return `<div class="card"><b>${esc(s.name)}</b><div class="mute">${esc(s.email)}, ขอเป็นที่ปรึกษา ${s.want||'ไม่มี'}</div><div class="row" style="margin-top:10px">${rsel('w'+k,s.want)}</div><div class="row" style="margin-top:10px"><button class="btn" onclick="act('tok','${i}','w${k}')">ยืนยัน</button><button class="btn bad" onclick="act('tno','${i}')">ไม่ใช่ครูของโรงเรียน</button></div></div>`}).join(''):'')
+ +studentsByRoom()+`<h2>ครูทั้งหมด</h2>`+ok.map((i,k)=>{const s=U(i);return fold('a'+k,`<b style="flex:1">${esc(s.name)}</b>${s.admin?badge('แอดมิน','b-ok'):''}<span class="mute">${s.room||'ไม่เป็นที่ปรึกษา'}</span>`,`<div class="mute">ชื่อผู้ใช้ ${esc(i)}</div>${contactLines(s)}<div class="sub">ห้องที่ปรึกษา: ${s.room||'ไม่เป็นที่ปรึกษา'}</div><div class="row">${rsel('t'+k,s.room)}<button class="btn alt" onclick="act('troom','${i}','t${k}')">ย้ายห้องที่ปรึกษา</button></div>${i===ME?'<p class="mute">นี่คือบัญชีของคุณ</p>':`<button class="btn ${s.admin?'bad':'alt'}" style="margin-top:10px" onclick="act('tadm','${i}')">${s.admin?'ถอดสิทธิ์แอดมิน':'ตั้งเป็นแอดมิน'}</button>`}`)}).join('');
+}
+async function stuData(room){if(!ADV(room).length)return flash('ห้อง '+room+' ยังไม่มีครูที่ปรึกษาในระบบ');const i=val('ai'),n=val('an'),e=val('ae').toLowerCase(),p=$('ap').value;
+ if(!/^\d{4,6}$/.test(i)||!n)return flash('กรอกเลขประจำตัว 4–6 หลักและชื่อ');if(D.users[i])return flash('เลขประจำตัวนี้มีบัญชีแล้ว');
+ if(!e.endsWith(DOMAIN)||e.length<=DOMAIN.length)return flash('ใช้อีเมลโรงเรียนที่ลงท้ายด้วย '+DOMAIN);if(p.length<6)return flash('รหัสผ่านอย่างน้อย 6 ตัว');if(p!==$('ap2').value)return flash('รหัสผ่านทั้งสองช่องไม่ตรงกัน');
+ const no=+val('ano');if(!(no>=1&&no<=60))return flash('กรอกเลขที่ 1–60');
+ return[i,{h:await hash(p),name:val('apre')+n,pre:val('apre'),room,no,email:e}]}
+async function register(){const d=await stuData(val('ag')+'/'+val('ar'));if(!d)return;d[1].st='wait';D.users[d[0]]=d[1];save();auth='login';render();flash('ส่งข้อมูลแล้ว รอครูที่ปรึกษายืนยัน')}
+async function mkstu(){const sid=val('ai'),n=val('an'),no=+val('ano'),pw=$('ap').value,room=U(ME).room;
+ if(!/^\d{5}$/.test(sid)||!n)return flash('กรอกเลขประจำตัว 5 หลักและชื่อ');if(!(no>=1&&no<=60))return flash('กรอกเลขที่ 1–60');if(pw.length<6)return flash('รหัสผ่านอย่างน้อย 6 ตัว');if(pw!==$('ap2').value)return flash('รหัสผ่านทั้งสองช่องไม่ตรงกัน');
+ const email='sch'+sid+DOMAIN,app2=FB.initializeApp(app.options,'s'+Date.now()),a2=FB.getAuth(app2);
+ try{const c=await FB.createUserWithEmailAndPassword(a2,email,pw);
+  await FB.setDoc(FB.doc(db,'users',c.user.uid),{role:'student',st:'ok',admin:false,sid,name:val('apre')+n,room,no,email,by:UID,created:FB.serverTimestamp()});
+  await FB.sendEmailVerification(c.user);await FB.signOut(a2);flash('สร้างบัญชีแล้ว ส่งอีเมลยืนยันไปที่ '+email);await loadAll();render()}
+ catch(e){flash(emsg(e))}finally{FB.deleteApp(app2)}}
+async function login(){const i=val('ai').toLowerCase(),u=D.users[i];if(!u||!u.h||u.h!==await hash($('ap').value))return flash('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');if(u.st==='wait')return flash(u.role?'บัญชีนี้รอแอดมินยืนยัน':'บัญชีนี้รอครูที่ปรึกษายืนยัน');if(u.st==='no')return flash(u.role?'แอดมินไม่อนุมัติบัญชีนี้':'ครูที่ปรึกษาไม่อนุมัติบัญชีนี้ กรุณาติดต่อครู');go(i)}
+function go(i){ME=i;role=U(i).adminOnly?'admin':U(i).role==='teacher'?'teacher':'student';openPost=null;render()}
+function logout(){FB.signOut(AUTH)}
+const tinfo=t=>t.type==='appt'?`นัดพบ ${thd(t.due)} เวลา ${esc(t.time)} ที่ ${esc(t.place)}`:`ส่งภายใน ${thd(t.due)}`;
+const AV=(u,n)=>u.photo?`<img class="av" src="${u.photo}" alt="">`:`<span class="av">${esc((n||'?').replace(/^(นางสาว|นาย|นาง|ดร\.|ครู)/,'').slice(0,1)||'?')}</span>`;
+function tcard(id){const u=U(id),c=u.show||{},subs=D.posts.filter(p=>p.t===id).map(p=>p.code+' '+esc(p.name));
+ const line=(k,l,v)=>c[k]&&v?`<div class="row ct"><span class="mute">${l}</span><b style="flex:1;word-break:break-all">${esc(v)}</b><button class="btn alt sm" data-v="${esc(v)}" onclick="copyTxt(this.dataset.v)">คัดลอก</button></div>`:'';
+ const ls=line('line','LINE ID',u.line)+line('email','อีเมล',u.cemail||u.email)+line('loc','สถานที่',u.loc);
+ return `<details class="more2"><summary>👤 ติดต่อ ${esc(u.name)}</summary><div class="tcard"><div class="row">${AV(u,u.name)}<div style="flex:1"><b>${esc(u.name)}</b><div class="mute">${subs.join(', ')||'-'}</div></div></div>${ls||'<div class="mute" style="margin-top:8px">ครูยังไม่ได้เปิดเผยช่องทางติดต่อ</div>'}</div></details>`}
+function copyTxt(t){const done=()=>flash('คัดลอกแล้ว');const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){flash('คัดลอกไม่ได้ ลองกดค้างที่ข้อความ')}a.remove()};try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}}
+function profSave(){const u=U(ME);u.line=val('pl1');u.cemail=val('pe');u.loc=val('pc1');u.show={line:$('shline').checked,email:$('shemail').checked,loc:$('shloc').checked};D.posts.filter(p=>p.t===ME).forEach(p=>p.tc=tcOf())}
+function pickPhoto(inp){const f=inp.files[0];if(!f)return;profSave();const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=140;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,140,140);U(ME).photo=c.toDataURL('image/jpeg',.8);save();render();flash('อัปโหลดรูปแล้ว')};im.src=URL.createObjectURL(f)}
+function vProfile(){const u=U(ME),c=u.show||{};
+ return `<h2>โปรไฟล์ของฉัน</h2><p class="mute">นักเรียนเห็นเฉพาะช่องทางที่คุณเปิดไว้</p><div class="card"><div class="row">${AV(u,u.name)}<div style="flex:1"><b>${esc(u.name)}</b><div class="mute">รูปโปรไฟล์ (ไม่บังคับ)</div><input type="file" id="pf" accept="image/*" onchange="pickPhoto(this)" style="margin:6px 0 0"></div></div><label>LINE ID<input id="pl1" value="${esc(u.line||'')}"></label><label>อีเมลติดต่อ<input id="pe" type="email" value="${esc(u.cemail||u.email||'')}"></label><label>สถานที่ติดต่อ<input id="pc1" value="${esc(u.loc||'')}" placeholder="เช่น ห้องพักครูคณิต อาคาร 2 ชั้น 2"></label><p class="mute">เลือกช่องทางที่ให้นักเรียนเห็น</p>${[['line','LINE ID'],['email','อีเมล'],['loc','สถานที่ติดต่อ']].map(([k,l])=>`<label class="row check"><input type="checkbox" id="sh${k}" style="width:auto;min-height:0;margin:0"${c[k]?' checked':''}>แสดง${l}</label>`).join('')}<button class="btn" style="margin-top:10px" onclick="act('prof')">บันทึกโปรไฟล์</button></div>`}
+function vStudent(){
+ const me=U(ME),L=me.room.split('/')[0],mine=D.reqs.filter(r=>r.sid===ME),used=new Set(mine.filter(r=>r.st!=='rejected').map(r=>r.post));
+ const open=D.posts.filter(p=>p.lvl===L&&p.start<=today&&p.close>=today&&!used.has(p.id));
+ return `<div class="row"><div style="flex:1"><b>${esc(me.name)}</b><div class="mute">เลขประจำตัว ${ME}, ห้อง ${me.room}</div></div><button class="btn alt" onclick="logout()">ออกจากระบบ</button></div>`
+ +stats([['คำร้องของฉัน',mine.length],['รออนุมัติ',cnt(mine,r=>r.st==='pending')],['กำลังแก้',cnt(mine,r=>r.st==='approved'&&r.pg!=='done')],['ผ่านแล้ว',cnt(mine,r=>r.pg==='done')]])
+ +`<h2>คำร้องของฉัน</h2>`+(mine.length?mine.map(r=>{const p=P(r.post),ok=r.st==='approved';return fold('q'+r.id,`<b style="flex:1">${p.code} ${esc(p.name)}</b>${stage(r)}${ok&&p.tasks.length?'<span class="mute">ดูงาน</span>':''}`,`${tcard(p.t)}${r.st==='pending'?'<div class="mute">รอครูตรวจสอบคำร้อง</div>':''}${r.st==='rejected'?`<div class="b-bad">เหตุผล: ${esc(r.note)}</div>`:''}${ok&&!p.tasks.length?'<div class="mute">ครูยังไม่ได้ประกาศงาน</div>':''}${ok?p.tasks.map(t=>{const s=SB(r)[t.id],ap=t.type==='appt';return `<div class="tk"><b>${ap?'📅 ':''}${esc(t.t)}</b><div>${esc(t.d)}</div><div class="mute">${tinfo(t)}</div>${s?`<div class="${s.ok?'b-ok':''}">${ap?'✓ เข้าพบแล้ว':s.ok?'✓ ครูตรวจแล้ว':'ส่งแล้ว รอตรวจ'}${ap?'':': '+esc(s.w)}</div>`:''}${!ap&&!s?.ok&&r.pg!=='done'?`<div class="row"><input id="w${r.id}_${t.id}" placeholder="ลิงก์ Google Drive หรือชื่อไฟล์" style="flex:1;margin:0;min-width:170px"><button class="btn" onclick="act('send',${r.id},${t.id})">${s?'ส่งใหม่':'ส่งงาน'}</button></div>`:''}</div>`}).join(''):''}`)}).join(''):'<p class="mute">ยังไม่มีคำร้อง เลือกวิชาจากรายการด้านล่างได้เลย</p>')
+ +`<h2>วิชาที่เปิดรับคำร้อง (${L})</h2>`+(open.length?open.map(p=>`<div class="card"><div class="row"><b style="flex:1">${p.code} ${esc(p.name)}</b>${badge(p.lvl)}</div><div class="mute">${esc(U(p.t).name)}, เปิดรับ ${thd(p.start)} ถึง ${thd(p.close)}</div>${tcard(p.t)}<div>${esc(p.d)}</div><details><summary class="btn">ยื่นคำร้องวิชานี้</summary><label class="row check"><input type="checkbox" id="c${p.id}" style="width:auto;min-height:0;margin:0">ฉันติด 0 วิชารหัส ${p.code} จริง</label><textarea id="y${p.id}" rows="2" placeholder="เหตุผล (ไม่บังคับ)"></textarea><button class="btn" onclick="act('req',${p.id})">ยืนยันส่งคำร้อง</button></details></div>`).join(''):'<p class="mute">ตอนนี้ยังไม่มีวิชาที่เปิดรับสำหรับชั้นของคุณ</p>');
+}
+function vTeacher(){
+ if(openPost)return vPost(P(openPost));
+ const mp=D.posts.filter(p=>p.t===ME);
+ return `<h2>วิชาที่สอน</h2><p class="mute">กดที่วิชาเพื่ออนุมัติคำร้อง เพิ่มงาน และตรวจงาน</p><details class="card"${mp.length?'':' open'}><summary class="btn">+ สร้างโพสต์รับคำร้องวิชาใหม่</summary><div class="row"><label style="flex:1">รหัสวิชา<input id="pcode" placeholder="เช่น ค31101"></label><label style="flex:2">ชื่อวิชา<input id="pname" placeholder="เช่น คณิตศาสตร์พื้นฐาน 1"></label><label style="flex:1">ระดับชั้น<select id="pl">${opts(LV)}</select></label></div><div class="row"><label style="flex:1">เปิดรับตั้งแต่<input type="date" id="ps" value="${today}"></label><label style="flex:1">ถึงวันที่<input type="date" id="pc" value="${add(today,14)}"></label></div><label>รายละเอียด<textarea id="pd" rows="2" placeholder="เช่น สำหรับนักเรียนที่ติด 0 ภาคเรียนที่ 1"></textarea></label><button class="btn" onclick="act('post')">สร้างโพสต์</button></details>`
+ +mp.map(p=>`<div class="card click" onclick="openPost=${p.id};filt='pending';render();scrollTo(0,0)"><div class="row"><b style="flex:1">${p.code} ${esc(p.name)}</b>${badge(p.lvl)}</div><div class="mute">เปิดรับ ${thd(p.start)} ถึง ${thd(p.close)}, ${p.tasks.length?`งาน ${p.tasks.length} ชิ้น`:'<span class="b-warn">ยังไม่ได้เพิ่มงาน</span>'}</div>${cnts(p.id)}<div class="go">จัดการวิชานี้ ›</div></div>`).join('');
+}
+function vPost(p){
+ const a=D.reqs.filter(r=>r.post===p.id),F={pending:['รออนุมัติ',r=>r.st==='pending'],doing:['กำลังทำ',r=>r.st==='approved'&&r.pg!=='done'],done:['ผ่านแล้ว',r=>r.pg==='done'],rejected:['ไม่อนุมัติ',r=>r.st==='rejected']},list=a.filter(F[filt][1]);
+ return `<button class="btn alt" onclick="openPost=null;render()">‹ กลับ</button><h2>${p.code} ${esc(p.name)} ${badge(p.lvl)}</h2><div class="mute">เปิดรับ ${thd(p.start)} ถึง ${thd(p.close)}</div>${cnts(p.id)}<h2>งานและนัดพบ (${p.tasks.length})</h2><p class="mute">นักเรียนที่อนุมัติแล้วทุกคนเห็นงานชุดเดียวกัน แต่ส่งแยกกันและไม่เห็นงานของคนอื่น</p>`
+ +p.tasks.map(t=>{const key=r=>{const s=U(r.sid);return s.room+String(s.no??0).padStart(2,'0')},sub=a.filter(r=>r.subs?.[t.id]).sort((x,y)=>key(x).localeCompare(key(y)));return fold('t'+t.id,`<b style="flex:1">${t.type==='appt'?'📅 ':''}${esc(t.t)}</b>${badge(`${t.type==='appt'?'เข้าพบแล้ว':'ส่งแล้ว'} ${sub.length} คน`)}`,`<div class="mute">${esc(t.d)}<br>${tinfo(t)}</div>${sub.length?`<div class="tbl"><table><tr><th>ชื่อ</th><th>ชั้น</th><th>เลขที่</th><th>เลขประจำตัว</th><th>งานที่ส่ง</th><th>ตรวจแล้ว</th></tr>${sub.map(r=>{const s=U(r.sid),x=r.subs[t.id];return `<tr><td>${esc(s.name)}</td><td>${s.room}</td><td>${s.no??'-'}</td><td>${r.sid}</td><td>${esc(x.w)}</td><td><input type="checkbox" style="width:auto;min-height:0;margin:0"${x.ok?' checked':''} onchange="act('ck',${r.id},${t.id})" aria-label="ตรวจแล้ว"></td></tr>`}).join('')}</table></div>`:'<p class="mute">ยังไม่มีใครส่ง</p>'}<button class="btn bad" style="margin-top:10px" onclick="act('deltask',${t.id})">ลบงานนี้</button>`)}).join('')
+ +`<details class="card"${p.tasks.length?'':' open'}><summary class="btn">+ เพิ่มงานหรือนัดพบ</summary><div class="row" style="margin:10px 0"><label class="row" style="flex:1;justify-content:center;margin:0"><input type="radio" name="tty" value="task" checked onchange="tyChange()" style="width:auto;min-height:0;margin:0">📋 งาน</label><label class="row" style="flex:1;justify-content:center;margin:0"><input type="radio" name="tty" value="appt" onchange="tyChange()" style="width:auto;min-height:0;margin:0">📅 นัดพบ</label></div><label>ชื่อ<input id="tt" placeholder="เช่น งานที่ ${p.tasks.length+1} ใบงานเรื่อง..."></label><label>รายละเอียด<textarea id="td" rows="2"></textarea></label><div id="fT"><label>ส่งภายใน<input type="date" id="tdue" value="${add(today,7)}"></label></div><div id="fA" hidden><div class="row"><label style="flex:1">วันที่นัด<input type="date" id="adate" value="${add(today,3)}"></label><label style="flex:1">เวลา<input type="time" id="atime" value="12:00"></label></div><label>สถานที่<input id="aplace" placeholder="เช่น ห้องพักครูคณิต อาคาร 2"></label></div><button class="btn" onclick="act('addtask')">เพิ่ม</button></details>`
+ +`<h2>รายชื่อนักเรียน</h2><nav class="chips">${Object.entries(F).map(([k,[l,f]])=>`<button class="${k===filt?'on':''}" onclick="filt='${k}';render()">${l} (${cnt(a,f)})</button>`).join('')}</nav>`
+ +(list.length?list.map(stuRow).join(''):'<p class="mute">ไม่มีนักเรียนในกลุ่มนี้</p>');
+}
+function stuRow(r){const s=U(r.sid),info=`<div class="mute">ชั้น ${s.room} เลขที่ ${s.no??'-'}, เลขประจำตัว ${r.sid}${r.reason&&r.reason!=='-'?`, เหตุผล: ${esc(r.reason)}`:''}</div>`;
+ if(r.st!=='approved')return `<div class="card"><div class="row"><b style="flex:1">${esc(s.name)}</b>${stage(r)}</div>${info}${r.st==='pending'?`<div class="row" style="margin-top:10px"><button class="btn" onclick="act('ok',${r.id})">อนุมัติ</button><button class="btn bad" onclick="act('no',${r.id})">ไม่อนุมัติ</button><input id="n${r.id}" placeholder="เหตุผลถ้าไม่อนุมัติ" style="flex:1;margin:0;min-width:170px"></div>`:''}</div>`;
+ return fold('r'+r.id,`<b style="flex:1">${esc(s.name)}</b>${stage(r)}<span class="mute">ตรวจแล้ว ${okc(r)}</span>`,info+TS(r).map(t=>{const x=SB(r)[t.id];return `<div class="tk row"><div style="flex:1"><b>${t.type==='appt'?'📅 ':''}${esc(t.t)}</b><div class="${x?'':'mute'}">${t.type==='appt'?(x?'เข้าพบแล้ว':'ยังไม่ได้เข้าพบ'):x?'ส่งแล้ว: '+esc(x.w):'ยังไม่ส่ง'}</div></div><label class="row check"><input type="checkbox" style="width:auto;min-height:0;margin:0"${x?.ok?' checked':''} onchange="act('ck',${r.id},${t.id})">${t.type==='appt'?'เข้าพบแล้ว':'ตรวจแล้ว'}</label></div>`}).join('')+(r.pg==='done'?'':`<button class="btn" style="margin-top:10px" onclick="act('pass',${r.id})">ยืนยันผ่านวิชานี้</button>`));
+}
+const rmBox=i=>CONF===i?`<div class="card" style="border-color:var(--red)"><b class="b-bad">นำ ${esc(U(i).name)} ออกจากระบบ?</b><div class="mute">บัญชี คำร้อง และงานที่ส่งทั้งหมดของนักเรียนคนนี้จะถูกลบ และกู้คืนไม่ได้</div><div class="row" style="margin-top:10px"><button class="btn bad" onclick="act('rm','${i}')">ยืนยันนำออก</button><button class="btn alt" onclick="CONF=null;render()">ยกเลิก</button></div></div>`:'';
+const moveMenu=(i,me)=>{const rs=[...new Set(TEA().map(t=>U(t).room).filter(r=>r&&r!==me.room))];return `<details class="more"><summary aria-label="ตัวเลือกเพิ่มเติม">⋯</summary><div class="menu"><div class="mute">ย้ายนักเรียนไปห้อง</div>${rs.length?`<select id="mv${i}">${opts(rs)}</select><button class="btn alt" onclick="act('move','${i}')">ย้าย</button>`:'<div class="mute">ยังไม่มีห้องอื่นในระบบ</div>'}<hr class="sep"><button class="btn bad sm" onclick="act('askrm','${i}')">นำนักเรียนออกจากระบบ</button></div></details>`};
+function vAdvisor(){
+ if(!U(ME).room)return '<p class="mute" style="margin-top:20px">คุณยังไม่ได้เป็นครูที่ปรึกษาห้องใด แอดมินตั้งให้ได้ในหน้าแอดมิน</p>';
+ const me=U(ME),st=Object.keys(D.users).filter(i=>D.users[i].role==='student'&&me.room&&D.users[i].room===me.room),ok=st.filter(i=>U(i).st==='ok'),wait=st.filter(i=>U(i).st==='wait'),all=D.reqs.filter(r=>ok.includes(r.sid));
+ return `<h2>นักเรียนในที่ปรึกษา${me.room?' '+me.room:''}</h2><p class="mute">ครูที่ปรึกษาห้องนี้: ${ADV(me.room).map(t=>esc(U(t).name)).join(', ')||'-'}</p>`+stats([['นักเรียน',ok.length],['รอยืนยัน',wait.length],['คำร้อง',all.length],['เลยกำหนด',cnt(all,late)],['ผ่านแล้ว',cnt(all,r=>r.pg==='done')]])
+ +(wait.length?`<h2>รอยืนยันบัญชี (${wait.length})</h2><p class="mute">ครูที่ปรึกษาห้องนี้คนใดยืนยันก่อนก็ได้ ตรวจว่าเป็นนักเรียนในห้องจริงก่อนกดยืนยัน</p>`+wait.map(i=>{const s=U(i);return `<div class="card"><b>${esc(s.name)}</b><div class="mute">เลขประจำตัว ${i}, ${s.room}, ${esc(s.email)}</div><div class="row" style="margin-top:10px"><button class="btn" onclick="act('sok','${i}')">ยืนยัน</button><button class="btn bad" onclick="act('sno','${i}')">ไม่ใช่นักเรียนของฉัน</button></div></div>`}).join(''):'')
+ +`<details class="card"><summary class="btn">+ สร้างบัญชีให้นักเรียน</summary><p class="mute">นักเรียนจะอยู่ห้อง ${me.room} และใช้งานได้ทันที</p>${stuFields(false)}<button class="btn" onclick="mkstu()">สร้างบัญชี</button></details><h2>รายชื่อนักเรียน</h2>`
+ +(ok.length?ok.map(i=>{const s=U(i),a=D.reqs.filter(r=>r.sid===i);return fold('s'+i,`<b style="flex:1">${esc(s.name)}</b><span class="mute">${s.room}</span>${badge(`ยื่น ${a.length} วิชา`)}`,`<div class="row"><div class="mute" style="flex:1">เลขที่ ${s.no??'-'}, เลขประจำตัว ${i}, ${esc(s.email||'-')}${s.by?`, ยืนยันโดย ${esc(U(s.by).name)}`:''}</div>${moveMenu(i,me)}</div>${rmBox(i)}${a.length?a.map(r=>{const p=P(r.post);return `<div class="tk row"><span style="flex:1">${p.code} ${esc(p.name)} <span class="mute">${esc(U(p.t).name)}</span></span>${stage(r)}</div>`}).join(''):'<div class="mute">ยังไม่มีคำร้อง</div>'}`)}).join(''):'<p class="mute">ยังไม่มีนักเรียน</p>');
+}
+function flash(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2500)}
+function tyChange(){const a=document.querySelector('input[name=tty]:checked').value==='appt';$('fT').hidden=a;$('fA').hidden=!a;$('tt').placeholder=a?'เช่น นัดสอบแก้ หรือ นัดพบครู':'เช่น งานที่ 1 ใบงานเรื่อง...'}
+function act(a,id,x){const r=R(id),p=P(openPost);
+ if(a==='post'){const code=val('pcode'),name=val('pname');if(!code||!name)return flash('กรอกรหัสวิชาและชื่อวิชา');if(!val('pc')||val('pc')<val('ps'))return flash('วันปิดรับต้องอยู่หลังวันเปิดรับ');D.posts.unshift({id:nid(),code,name,lvl:val('pl'),t:ME,tn:U(ME).name,tc:tcOf(),d:val('pd'),start:val('ps'),close:val('pc'),tasks:[]});flash('สร้างโพสต์แล้ว')}
+ if(a==='addtask'){const ap=document.querySelector('input[name=tty]:checked')?.value==='appt';if(!val('tt'))return flash('กรอกชื่อก่อนเพิ่ม');if(ap){if(!val('adate')||!val('aplace'))return flash('กรอกวันที่และสถานที่นัดพบ');p.tasks.push({id:nid(),type:'appt',t:val('tt'),d:val('td'),due:val('adate'),time:val('atime'),place:val('aplace')});flash('เพิ่มนัดพบแล้ว')}else{if(!val('tdue'))return flash('กรอกวันส่งงาน');p.tasks.push({id:nid(),type:'task',t:val('tt'),d:val('td'),due:val('tdue')});flash('เพิ่มงานแล้ว')}}
+ if(a==='deltask'){p.tasks=p.tasks.filter(t=>t.id!==id);flash('ลบงานแล้ว')}
+ if(a==='req'){if(!$('c'+id).checked)return flash('ติ๊กยืนยันรหัสวิชาก่อน');D.reqs.push({id:nid(),sid:ME,post:id,reason:val('y'+id)||'-',st:'pending',uid:UID,tu:P(id).t,sr:U(ME).room,sn:U(ME).name,sno:U(ME).no});flash('ส่งคำร้องแล้ว รอครูอนุมัติ')}
+ if(a==='send'){const w=val('w'+id+'_'+x);if(!w)return flash('ใส่ลิงก์หรือชื่อไฟล์งานก่อน');SB(r)[x]={w,ok:false};flash('ส่งงานแล้ว')}
+ if(a==='ck'){const s=SB(r)[x];if(s&&s.ok&&['ส่งกับครูโดยตรง','เข้าพบตามนัด'].includes(s.w))delete SB(r)[x];else if(s)s.ok=!s.ok;else SB(r)[x]={w:P(r.post).tasks.find(t=>t.id===x)?.type==='appt'?'เข้าพบตามนัด':'ส่งกับครูโดยตรง',ok:true}}
+ if(a==='ok'){r.st='approved';flash('อนุมัติแล้ว')}
+ if(a==='no'){if(!val('n'+id))return flash('ใส่เหตุผลที่ไม่อนุมัติ');r.st='rejected';r.note=val('n'+id)}
+ if(a==='pass'){r.pg='done';flash('บันทึกว่าผ่านวิชานี้แล้ว')}
+ if(a==='sok'){const s=U(id);if(s.st!=='wait')return flash('ครูที่ปรึกษาอีกท่านยืนยันไปแล้ว');s.st='ok';s.by=ME;flash('ยืนยันบัญชีแล้ว')}
+ if(a==='sno')U(id).st='no';
+ if(a==='tok'){const s=U(id);if(s.st!=='wait')return flash('แอดมินอีกท่านยืนยันไปแล้ว');s.room=roomOf(x);s.st='ok';s.by=ME;delete s.want;flash('ยืนยันบัญชีครูแล้ว')}
+ if(a==='tno')U(id).st='no';
+ if(a==='troom'){U(id).room=roomOf(x);flash('ย้ายห้องที่ปรึกษาแล้ว')}
+ if(a==='tadm'){const s=U(id);s.admin=!s.admin;flash(s.admin?'ตั้งเป็นแอดมินแล้ว':'ถอดสิทธิ์แอดมินแล้ว')}
+ if(a==='prof'){profSave();flash('บันทึกโปรไฟล์แล้ว')}
+ if(a==='askrm'){CONF=id;OPEN.add('s'+id);OPEN.add('m'+U(id).room)}
+ if(a==='rm'){const me=U(ME),s=U(id);if(!(me.admin||(me.room&&me.room===s.room)))return flash('นำออกได้เฉพาะครูที่ปรึกษาของห้องนั้นหรือแอดมิน');D.reqs=D.reqs.filter(q=>q.sid!==id);delete D.users[id];CONF=null;flash('นำนักเรียนออกจากระบบแล้ว')}
+ if(a==='move'){const me=U(ME),s=U(id);if(!(me.admin||(me.room&&me.room===s.room)))return flash('ย้ายได้เฉพาะครูที่ปรึกษาของห้องนั้นหรือแอดมิน');s.room=val('mv'+id);OPEN.delete('s'+id);flash('ย้ายนักเรียนแล้ว')}
+ save();render();
+}
+function setRole(k){role=k;openPost=null;render();scrollTo(0,0)}
+const TABS=[['teacher','📚 วิชาที่สอน'],['advisor','🏫 ห้องที่ปรึกษา'],['profile','👤 โปรไฟล์']];
+function renderApp(){const u=ME&&D.users[ME],t=u&&u.role==='teacher';
+ $('nav').innerHTML=t?(u.adminOnly?[]:TABS).concat(u.admin?[['admin','🛡️ แอดมิน']]:[]).map(([k,l])=>`<button class="${k===role?'on':''}" onclick="setRole('${k}')">${l}</button>`).join('')+'<button style="flex:0" onclick="logout()">ออก</button>':'';
+ $('nav').style.display=t?'':'none';$('who').textContent=u?u.name:'';
+ $('view').innerHTML=!u?vAuth():t?(role==='profile'?vProfile():role==='admin'&&u.admin?vAdmin():role==='advisor'?vAdvisor():vTeacher()):vStudent();
+}
+async function init(){if(!D.users){const h=await hash('123456'),s=(name,room,adv,st='ok')=>({name,room,adv,st});D.users={'12345':{...s('นายกิตติ ใจดี','ม.4/2','somchai'),h},'12346':s('นางสาวพิมพ์ชนก แสงทอง','ม.4/2','somchai'),'12347':s('นายธนา รุ่งเรือง','ม.4/3','suda'),'12348':s('นางสาวกานดา ศรีสุข','ม.4/2','somchai'),'12349':s('นายภูมิ ทองดี','ม.5/1','suda'),'12350':s('นายเอก มั่นคง','ม.4/2','somchai','wait'),somchai:{h,role:'teacher',name:'ครูสมชาย',room:'ม.4/2',line:'somchai.math',loc:'ห้องพักครูคณิตศาสตร์ อาคาร 2 ชั้น 2',show:{line:true,email:false,loc:true}},malee:{h,role:'teacher',name:'ครูมาลี',room:'ม.4/2'},suda:{h,role:'teacher',name:'ครูสุดา',room:'ม.5/1'},admin:{h,role:'teacher',admin:true,adminOnly:true,name:'ผู้ดูแลระบบ',room:''},'nida@gmail.com':{h,role:'teacher',name:'นางสาวนิดา ใจงาม',email:'nida@gmail.com',want:'ม.5/1',room:'',st:'wait'}};let n=1;for(const i in D.users)if(D.users[i].role==='student'){D.users[i].email=i+DOMAIN;D.users[i].no=n++}save()}render()}
+
+// ===== ส่วนบัญชีผู้ใช้ =====
+let app,AUTH,db;const FBCFG={apiKey:"AIzaSyBYrCleDbamzyiRzDZO1gq0AhVppz1rrro",authDomain:"zerotrack-64336.firebaseapp.com",projectId:"zerotrack-64336",storageBucket:"zerotrack-64336.firebasestorage.app",messagingSenderId:"170457284541",appId:"1:170457284541:web:4ef042d2fefe6109e0dcd4"};
+const NUM=Array.from({length:12},(_,i)=>String(i+1));
+const v=val;
+const ERR={'auth/email-already-in-use':'เลขประจำตัวหรืออีเมลนี้มีบัญชีแล้ว ถ้าเป็นของคุณให้ใช้ "ลืมรหัสผ่าน"','auth/invalid-credential':'เลขประจำตัว/อีเมล หรือรหัสผ่านไม่ถูกต้อง','auth/wrong-password':'เลขประจำตัว/อีเมล หรือรหัสผ่านไม่ถูกต้อง','auth/user-not-found':'เลขประจำตัว/อีเมล หรือรหัสผ่านไม่ถูกต้อง','auth/too-many-requests':'ลองหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่','auth/weak-password':'รหัสผ่านต้องมีอย่างน้อย 6 ตัว','auth/network-request-failed':'เชื่อมต่ออินเทอร์เน็ตไม่ได้','permission-denied':'ไม่มีสิทธิ์ทำรายการนี้','auth/invalid-email':'รูปแบบอีเมลไม่ถูกต้อง'};
+const emsg=e=>ERR[e.code]||'เกิดข้อผิดพลาด: '+(e.code||e.message);
+const toEmail=s=>/^\d{5}$/.test(s)?`sch${s}${DOMAIN}`:s.toLowerCase();
+let AU=null,PR=null,mode='login',busy=false,seq=0,UID=null,READY=false;
+const card=h=>`<div class="card AUTH">${h}</div>`;
+const btn=(a,t,c='')=>`<button class="btn ${c}" style="width:100%;margin-top:6px" data-a="${a}">${t}</button>`;
+const lnk=(m,t)=>`<button class="link" data-a="mode" data-m="${m}">${t}</button>`;
+const f=(id,l,x='',t='text')=>`<label>${l}<input id="${id}" type="${t}" ${x}></label>`;
+const pw2=`<div class="row"><label style="flex:1">รหัสผ่าน<input id="pw" type="password" autocomplete="new-password"></label><label style="flex:1">ยืนยันรหัสผ่าน<input id="pw2" type="password" autocomplete="new-password"></label></div>`;
+function authView(){
+ if(mode==='reg')return card(hero('ลงทะเบียนนักเรียน')+`<div class="row"><label style="flex:1">คำนำหน้า<select id="pre">${opts(['เด็กชาย','เด็กหญิง','นาย','นางสาว'])}</select></label><label style="flex:2">ชื่อ-นามสกุล<input id="nm"></label></div>`+f('sid','เลขประจำตัวนักเรียน (5 หลัก)','inputmode="numeric" maxlength="5"')+`<div class="row"><label style="flex:1">ชั้น<select id="g">${opts(LV)}</select></label><label style="flex:1">ห้อง<select id="r">${opts(NUM)}</select></label><label style="flex:1">เลขที่<input id="no" type="number" min="1" max="60"></label></div>${pw2}${btn('regS','ลงทะเบียน')}<p class="mute">อีเมลโรงเรียนของคุณคือ sch + เลขประจำตัว${DOMAIN} ระบบจะส่งลิงก์ยืนยันไปที่อีเมลนั้น</p>${lnk('login','มีบัญชีแล้ว เข้าสู่ระบบ')}`);
+ if(mode==='treg')return card(hero('สมัครบัญชีครู')+`<div class="row"><label style="flex:1">คำนำหน้า<select id="pre">${opts(['นาย','นาง','นางสาว','ดร.'])}</select></label><label style="flex:2">ชื่อ-นามสกุล<input id="nm"></label></div>${f('em','อีเมล (ใช้อีเมลใดก็ได้)','','email')}<label>ขอเป็นครูที่ปรึกษาห้อง</label><div class="row"><select id="g" style="flex:1"><option value="">ไม่เป็นที่ปรึกษา</option>${opts(LV)}</select><select id="r" style="flex:1">${opts(NUM)}</select></div>${pw2}${btn('regT','ส่งข้อมูลสมัคร')}<p class="mute">แอดมินจะตรวจสอบก่อนจึงเข้าใช้งานได้</p>${lnk('login','กลับไปเข้าสู่ระบบ')}`);
+ if(mode==='forgot')return card(hero('ลืมรหัสผ่าน')+f('id','เลขประจำตัวนักเรียน หรืออีเมล','autocomplete="username"')+btn('forgot','ส่งลิงก์ตั้งรหัสผ่านใหม่')+'<p class="mute">ลิงก์จะส่งไปที่อีเมลของบัญชีนั้น ตรวจในจดหมายขยะด้วย</p>'+lnk('login','กลับไปเข้าสู่ระบบ'));
+ return card(hero('ระบบยื่นคำร้องและติดตามการแก้ 0')+f('id','เลขประจำตัวนักเรียน หรืออีเมลครู','autocomplete="username"')+f('pw','รหัสผ่าน','autocomplete="current-password"','password')+btn('login','เข้าสู่ระบบ')+lnk('forgot','ลืมรหัสผ่าน')+lnk('reg','นักเรียนใหม่ ลงทะเบียนที่นี่')+lnk('treg','ครู สมัครบัญชีที่นี่'));
+}
+const wait=(t,b)=>card(hero(t)+b+btn('recheck','ตรวจสอบสถานะอีกครั้ง','alt')+btn('out','ออกจากระบบ','alt'));
+function home(){const t=PR.role==='teacher';
+ return `<div class="row"><div style="flex:1"><b>${esc(PR.name)}</b><div class="mute">${t?'ครู':'นักเรียน'}${PR.admin?' (แอดมิน)':''}${PR.room?', ห้อง '+esc(PR.room):''}${PR.sid?', เลขประจำตัว '+esc(PR.sid):''}</div></div><button class="btn alt" data-a="out">ออกจากระบบ</button></div><div class="note" style="margin-top:12px">เข้าสู่ระบบจริงสำเร็จ หน้ายื่นคำร้องและติดตามงานจะเปิดในเวอร์ชันถัดไป</div>${PR.admin?`<details class="card"><summary class="btn">+ เพิ่มครู</summary><div class="row" style="margin-top:10px"><label style="flex:1">คำนำหน้า<select id="ta_pre">${opts(['นาย','นาง','นางสาว','ดร.'])}</select></label><label style="flex:2">ชื่อ-นามสกุล<input id="ta_nm"></label></div>${f('ta_em','อีเมลครู (ใช้เป็นชื่อผู้ใช้)','','email')}<label>เป็นครูที่ปรึกษาห้อง</label><div class="row"><select id="ta_g" style="flex:1"><option value="">ไม่เป็นที่ปรึกษา</option>${opts(LV)}</select><select id="ta_r" style="flex:1">${opts(NUM)}</select></div>${f('ta_pw','รหัสผ่านเริ่มต้น (อย่างน้อย 6 ตัว)')}${btn('addT','เพิ่มครู')}<p class="mute">ครูต้องกดลิงก์ยืนยันในอีเมลก่อนใช้งาน และเปลี่ยนรหัสผ่านได้ทีหลังด้วย "ลืมรหัสผ่าน"</p></details><h2>ครูรอยืนยัน</h2><div id="pT"></div>`:''}${t&&PR.room?`<h2>นักเรียนรอยืนยัน ห้อง ${esc(PR.room)}</h2><div id="pS"></div>`:''}`}
+function renderAuth(){
+ $('nav').style.display='none';
+ $('who').textContent=PR?.name||'';$('view').dataset.r=1;
+ let h;if(!AU)h=authView();
+ else if(!AU.emailVerified)h=wait('ยืนยันอีเมล',`<p>เราส่งลิงก์ยืนยันไปที่ <b>${esc(AU.email)}</b> กดลิงก์ในอีเมล (ดูในจดหมายขยะด้วย) แล้วกลับมากด "ตรวจสอบสถานะอีกครั้ง"</p>${btn('resend','ส่งอีเมลยืนยันอีกครั้ง')}`);
+ else if(!PR)h=wait('ไม่พบข้อมูลโปรไฟล์','<p>บัญชีนี้ยังไม่มีข้อมูลโปรไฟล์ กรุณาแจ้งครูที่ปรึกษาหรือแอดมิน</p>');
+ else if(PR.st==='wait')h=wait('รอการยืนยันบัญชี',`<p>${PR.role==='teacher'?'รอแอดมินยืนยัน':'รอครูที่ปรึกษาห้อง '+esc(PR.room)+' ยืนยัน'} เมื่อได้รับการยืนยันแล้วจะเข้าใช้งานได้</p>`);
+ else if(PR.st==='no')h=wait('บัญชีไม่ได้รับการอนุมัติ','<p>กรุณาติดต่อครูที่ปรึกษาหรือแอดมินของโรงเรียน</p>');
+ else h=wait('โหลดข้อมูลไม่สำเร็จ','<p>กดตรวจสอบสถานะอีกครั้ง ถ้ายังไม่ได้ให้แจ้งผู้ดูแลระบบ</p>');
+ $('view').innerHTML=h;
+}
+async function refresh(){const my=++seq,u=AUTH.currentUser;if(!u){AU=null;PR=null;READY=false;D={users:{},posts:[],reqs:[]};ME=null;return render()}
+ await u.reload();if(u.emailVerified)await u.getIdToken(true);
+ let p=null;try{const s=await FB.getDoc(FB.doc(db,'users',u.uid));p=s.exists()?s.data():null}catch(e){}
+ if(my!==seq)return;AU=u;PR=p;UID=u.uid;READY=false;if(AU.emailVerified&&PR?.st==='ok'){try{await loadAll()}catch(e){flash(emsg(e))}}render()}
+function boot(){app=FB.initializeApp(FBCFG);AUTH=FB.getAuth(app);db=FB.getFirestore(app);AUTH.languageCode='th';
+FB.onAuthStateChanged(AUTH,()=>refresh().catch(e=>{AU=null;PR=null;render();flash(emsg(e))}),e=>{render();flash(emsg(e))});
+setTimeout(()=>{if(!$('view').dataset.r)render()},3000);
+const showErr=m=>{$('view').innerHTML=card('<b class="b-bad">เกิดข้อผิดพลาดในระบบ</b><p class="mute">'+esc(m)+'</p>'+btn('recheck','ลองใหม่','alt'))};
+addEventListener('error',e=>showErr(e.message));addEventListener('unhandledrejection',e=>flash(emsg(e.reason||{})));}
+async function loadPending(){
+ if(PR.admin&&$('pT')){const s=await FB.getDocs(FB.query(FB.collection(db,'users'),FB.where('role','==','teacher'),FB.where('st','==','wait')));
+  $('pT').innerHTML=s.empty?'<p class="mute">ไม่มีรายการ</p>':s.docs.map(d=>{const x=d.data(),[g,r]=(x.want||'').split('/');return `<div class="card"><b>${esc(x.name)}</b><div class="mute">${esc(x.email)}, ขอเป็นที่ปรึกษา ${esc(x.want||'ไม่มี')}</div><div class="row" style="margin-top:8px"><select id="g_${d.id}" style="flex:1;margin:0"><option value="">ไม่เป็นที่ปรึกษา</option>${opts(LV,g)}</select><select id="r_${d.id}" style="flex:1;margin:0">${opts(NUM,r)}</select></div><div class="row" style="margin-top:8px"><button class="btn" data-a="tok" data-u="${d.id}">ยืนยัน</button><button class="btn bad" data-a="no" data-u="${d.id}">ไม่อนุมัติ</button></div></div>`}).join('')}
+ if(PR.role==='teacher'&&PR.room&&$('pS')){const s=await FB.getDocs(FB.query(FB.collection(db,'users'),FB.where('room','==',PR.room),FB.where('role','==','student'),FB.where('st','==','wait')));
+  $('pS').innerHTML=s.empty?'<p class="mute">ไม่มีรายการ</p>':s.docs.map(d=>{const x=d.data();return `<div class="card"><b>${esc(x.name)}</b><div class="mute">เลขที่ ${esc(x.no)}, เลขประจำตัว ${esc(x.sid)}, ${esc(x.email)}</div><div class="row" style="margin-top:8px"><button class="btn" data-a="ok" data-u="${d.id}">ยืนยัน</button><button class="btn bad" data-a="no" data-u="${d.id}">ไม่ใช่นักเรียนของฉัน</button></div></div>`}).join('')}
+}
+const A={
+ mode:d=>{mode=d.m;render()},
+ out:()=>FB.signOut(AUTH),
+ recheck:()=>refresh(),
+ async resend(){await FB.sendEmailVerification(AUTH.currentUser);flash('ส่งอีเมลยืนยันอีกครั้งแล้ว')},
+ async login(){const id=v('id'),pw=$('pw').value;if(!id||!pw)return flash('กรอกเลขประจำตัว/อีเมล และรหัสผ่าน');await FB.signInWithEmailAndPassword(AUTH,toEmail(id),pw)},
+ async forgot(){const id=v('id');if(!id)return flash('กรอกเลขประจำตัวหรืออีเมล');try{await FB.sendPasswordResetEmail(AUTH,toEmail(id))}catch(e){if(e.code==='auth/invalid-email')throw e}flash('ถ้ามีบัญชีนี้ ระบบส่งลิงก์ไปที่อีเมลแล้ว');mode='login';render()},
+ async regS(){const sid=v('sid'),name=v('nm'),no=+v('no'),pw=$('pw').value;
+  if(!/^\d{5}$/.test(sid))return flash('เลขประจำตัวต้องเป็นตัวเลข 5 หลัก');if(!name)return flash('กรอกชื่อ-นามสกุล');if(!(no>=1&&no<=60))return flash('กรอกเลขที่ 1–60');if(pw.length<6)return flash('รหัสผ่านอย่างน้อย 6 ตัว');if(pw!==$('pw2').value)return flash('รหัสผ่านทั้งสองช่องไม่ตรงกัน');
+  const email=toEmail(sid),c=await FB.createUserWithEmailAndPassword(AUTH,email,pw);
+  await FB.setDoc(FB.doc(db,'users',c.user.uid),{role:'student',st:'wait',admin:false,sid,name:v('pre')+name,room:v('g')+'/'+v('r'),no,email,created:FB.serverTimestamp()});
+  await FB.sendEmailVerification(c.user);await refresh();flash('ส่งอีเมลยืนยันไปที่ '+email+' แล้ว')},
+ async regT(){const name=v('nm'),email=v('em').toLowerCase(),pw=$('pw').value;
+  if(!name||!email)return flash('กรอกชื่อและอีเมล');if(pw.length<6)return flash('รหัสผ่านอย่างน้อย 6 ตัว');if(pw!==$('pw2').value)return flash('รหัสผ่านทั้งสองช่องไม่ตรงกัน');
+  const c=await FB.createUserWithEmailAndPassword(AUTH,email,pw);
+  await FB.setDoc(FB.doc(db,'users',c.user.uid),{role:'teacher',st:'wait',admin:false,name:v('pre')+name,email,want:v('g')?v('g')+'/'+v('r'):'',room:'',created:FB.serverTimestamp()});
+  await FB.sendEmailVerification(c.user);await refresh();flash('ส่งอีเมลยืนยันแล้ว')},
+ async addT(){const name=v('ta_nm'),email=v('ta_em').toLowerCase(),pw=v('ta_pw');
+  if(!name||!email)return flash('กรอกชื่อและอีเมลครู');if(pw.length<6)return flash('รหัสผ่านเริ่มต้นอย่างน้อย 6 ตัว');
+  const app2=FB.initializeApp(app.options,'sec'+Date.now()),a2=FB.getAuth(app2);
+  try{const c=await FB.createUserWithEmailAndPassword(a2,email,pw);
+   await FB.setDoc(FB.doc(db,'users',c.user.uid),{role:'teacher',st:'ok',admin:false,name:v('ta_pre')+name,email,want:'',room:v('ta_g')?v('ta_g')+'/'+v('ta_r'):'',by:AU.uid,created:FB.serverTimestamp()});
+   await FB.sendEmailVerification(c.user);await FB.signOut(a2);flash('เพิ่มครูแล้ว ส่งอีเมลยืนยันไปที่ '+email);await refresh()}
+  finally{FB.deleteApp(app2)}},
+ async ok(d){await FB.updateDoc(FB.doc(db,'users',d.u),{st:'ok',by:AU.uid});flash('ยืนยันแล้ว');await loadPending()},
+ async no(d){await FB.updateDoc(FB.doc(db,'users',d.u),{st:'no',by:AU.uid});flash('บันทึกแล้ว');await loadPending()},
+ async tok(d){await FB.updateDoc(FB.doc(db,'users',d.u),{st:'ok',by:AU.uid,room:v('g_'+d.u)?v('g_'+d.u)+'/'+v('r_'+d.u):''});flash('ยืนยันครูแล้ว');await loadPending()}
+};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||busy)return;busy=true;b.style.opacity=.6;
+ try{await A[b.dataset.a]?.(b.dataset)}catch(err){flash(emsg(err))}finally{busy=false;b.style.opacity=''}});
+
+// ===== เชื่อมกับ Firestore =====
+const nid=()=>Date.now()*1000+Math.floor(Math.random()*1000);
+const tcOf=()=>{const u=U(ME);return{line:u.line||'',cemail:u.cemail||u.email||'',loc:u.loc||'',show:u.show||{},photo:u.photo||''}};
+const clean=o=>{const x=JSON.parse(JSON.stringify(o));for(const k in x)if(k[0]==='_')delete x[k];return x};
+const docsOf=()=>{const m={};D.reqs.forEach(r=>m['requests/'+r.id]=r);D.posts.forEach(p=>m['posts/'+p.id]=p);for(const k in D.users){const u=D.users[k];if(!u._stub&&u._id)m['users/'+u._id]=u}return m};
+let SNAP={};
+function snapAll(){SNAP={};const m=docsOf();for(const k in m)SNAP[k]=clean(m[k])}
+async function loadAll(){
+ const F=FB,c=n=>F.collection(db,n),g=q=>F.getDocs(q).then(s=>s.docs),isT=PR.role==='teacher',adm=!!PR.admin,room=PR.room;
+ const jobs=adm?[g(c('users')),g(c('posts')),g(c('requests'))]:[Promise.resolve([]),g(c('posts')),g(F.query(c('requests'),F.where(isT?'tu':'uid','==',UID)))];
+ if(isT&&!adm&&room)jobs.push(g(F.query(c('users'),F.where('room','==',room))),g(F.query(c('requests'),F.where('sr','==',room))));
+ const [us,ps,rs,us2=[],rs2=[]]=await Promise.all(jobs),users={},reqm={};
+ const put=d=>{const x=d.data();delete x.created;users[x.role==='student'?x.sid:d.id]={...x,_id:d.id}};
+ [...us,...us2].forEach(put);put({id:UID,data:()=>({...PR})});
+ const posts=ps.map(d=>d.data());[...rs,...rs2].forEach(d=>reqm[d.id]=d.data());const reqs=Object.values(reqm);
+ posts.forEach(p=>{if(!users[p.t])users[p.t]={role:'teacher',name:p.tn,...(p.tc||{}),_stub:1}});
+ reqs.forEach(r=>{if(!users[r.sid])users[r.sid]={role:'student',st:'ok',name:r.sn,room:r.sr,no:r.sno,_stub:1}});
+ D={users,posts,reqs};ME=PR.role==='student'?PR.sid:UID;
+ if(!READY)role=PR.admin?'admin':PR.role==='teacher'?'teacher':'student';
+ snapAll();READY=true}
+async function syncDocs(){const m=docsOf(),F=FB;
+ try{for(const k in m){const n=clean(m[k]),o=SNAP[k],ref=F.doc(db,...k.split('/'));
+   if(!o)await F.setDoc(ref,n);else{const d={};for(const f of new Set([...Object.keys(o),...Object.keys(n)]))if(JSON.stringify(o[f])!==JSON.stringify(n[f]))d[f]=f in n?n[f]:F.deleteField();if(Object.keys(d).length)await F.updateDoc(ref,d)}
+   SNAP[k]=n}
+  for(const k in SNAP)if(!(k in m)){await F.deleteDoc(F.doc(db,...k.split('/')));delete SNAP[k]}}
+ catch(e){flash(emsg(e));try{await loadAll()}catch(_){}render()}}
+function render(){if(AU&&AU.emailVerified&&PR&&PR.st==='ok'&&READY)renderApp();else renderAuth()}
+function reloadData(){refresh().then(()=>flash('อัปเดตข้อมูลแล้ว'))}
+
+</script>
+<script type="module">
+import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,deleteField,collection,query,where,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+window.FB={initializeApp,deleteApp,getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,deleteField,collection,query,where,getDocs,serverTimestamp};
+window.__zt=1;boot();
+</script>
+</body></html>
