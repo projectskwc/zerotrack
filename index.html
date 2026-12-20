@@ -70,7 +70,7 @@ details.more2>summary,details.more2[open]>summary{background:none;border:0;box-s
 <div id="toast" hidden></div>
 <script>setTimeout(function(){if(!window.__zt){document.getElementById('view').innerHTML='<div class="card auth"><b>โหลดระบบไม่สำเร็จ</b><p class="mute">ลองเปิดด้วย Chrome หรือ Safari ปกติ (ไม่ใช่เบราว์เซอร์ในแอป LINE/Facebook และไม่ใช่โหมดส่วนตัว) ตรวจอินเทอร์เน็ต และตรวจว่าเครือข่ายไม่ได้บล็อก gstatic.com แล้วรีเฟรชหน้า</p></div>'}},6000)</script>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,updateDoc,collection,query,where,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 window.__zt=1;
@@ -100,7 +100,7 @@ function authView(){
 }
 const wait=(t,b)=>card(hero(t)+b+btn('recheck','ตรวจสอบสถานะอีกครั้ง','alt')+btn('out','ออกจากระบบ','alt'));
 function home(){const t=P.role==='teacher';
- return `<div class="row"><div style="flex:1"><b>${esc(P.name)}</b><div class="mute">${t?'ครู':'นักเรียน'}${P.admin?' (แอดมิน)':''}${P.room?', ห้อง '+esc(P.room):''}${P.sid?', เลขประจำตัว '+esc(P.sid):''}</div></div><button class="btn alt" data-a="out">ออกจากระบบ</button></div><div class="note" style="margin-top:12px">เข้าสู่ระบบจริงสำเร็จ หน้ายื่นคำร้องและติดตามงานจะเปิดในเวอร์ชันถัดไป</div>${P.admin?'<h2>ครูรอยืนยัน</h2><div id="pT"></div>':''}${t&&P.room?`<h2>นักเรียนรอยืนยัน ห้อง ${esc(P.room)}</h2><div id="pS"></div>`:''}`}
+ return `<div class="row"><div style="flex:1"><b>${esc(P.name)}</b><div class="mute">${t?'ครู':'นักเรียน'}${P.admin?' (แอดมิน)':''}${P.room?', ห้อง '+esc(P.room):''}${P.sid?', เลขประจำตัว '+esc(P.sid):''}</div></div><button class="btn alt" data-a="out">ออกจากระบบ</button></div><div class="note" style="margin-top:12px">เข้าสู่ระบบจริงสำเร็จ หน้ายื่นคำร้องและติดตามงานจะเปิดในเวอร์ชันถัดไป</div>${P.admin?`<details class="card"><summary class="btn">+ เพิ่มครู</summary><div class="row" style="margin-top:10px"><label style="flex:1">คำนำหน้า<select id="ta_pre">${opts(['นาย','นาง','นางสาว','ดร.'])}</select></label><label style="flex:2">ชื่อ-นามสกุล<input id="ta_nm"></label></div>${f('ta_em','อีเมลครู (ใช้เป็นชื่อผู้ใช้)','','email')}<label>เป็นครูที่ปรึกษาห้อง</label><div class="row"><select id="ta_g" style="flex:1"><option value="">ไม่เป็นที่ปรึกษา</option>${opts(LV)}</select><select id="ta_r" style="flex:1">${opts(NUM)}</select></div>${f('ta_pw','รหัสผ่านเริ่มต้น (อย่างน้อย 6 ตัว)')}${btn('addT','เพิ่มครู')}<p class="mute">ครูต้องกดลิงก์ยืนยันในอีเมลก่อนใช้งาน และเปลี่ยนรหัสผ่านได้ทีหลังด้วย "ลืมรหัสผ่าน"</p></details><h2>ครูรอยืนยัน</h2><div id="pT"></div>`:''}${t&&P.room?`<h2>นักเรียนรอยืนยัน ห้อง ${esc(P.room)}</h2><div id="pS"></div>`:''}`}
 function render(){
  $('who').textContent=P?.name||'';$('view').dataset.r=1;
  let h;if(!U)h=authView();
@@ -143,6 +143,13 @@ const A={
   const c=await createUserWithEmailAndPassword(auth,email,pw);
   await setDoc(doc(db,'users',c.user.uid),{role:'teacher',st:'wait',admin:false,name:v('pre')+name,email,want:v('g')?v('g')+'/'+v('r'):'',room:'',created:serverTimestamp()});
   await sendEmailVerification(c.user);await refresh();flash('ส่งอีเมลยืนยันแล้ว')},
+ async addT(){const name=v('ta_nm'),email=v('ta_em').toLowerCase(),pw=v('ta_pw');
+  if(!name||!email)return flash('กรอกชื่อและอีเมลครู');if(pw.length<6)return flash('รหัสผ่านเริ่มต้นอย่างน้อย 6 ตัว');
+  const app2=initializeApp(app.options,'sec'+Date.now()),a2=getAuth(app2);
+  try{const c=await createUserWithEmailAndPassword(a2,email,pw);
+   await setDoc(doc(db,'users',c.user.uid),{role:'teacher',st:'ok',admin:false,name:v('ta_pre')+name,email,want:'',room:v('ta_g')?v('ta_g')+'/'+v('ta_r'):'',by:U.uid,created:serverTimestamp()});
+   await sendEmailVerification(c.user);await signOut(a2);flash('เพิ่มครูแล้ว ส่งอีเมลยืนยันไปที่ '+email);await refresh()}
+  finally{deleteApp(app2)}},
  async ok(d){await updateDoc(doc(db,'users',d.u),{st:'ok',by:U.uid});flash('ยืนยันแล้ว');await loadPending()},
  async no(d){await updateDoc(doc(db,'users',d.u),{st:'no',by:U.uid});flash('บันทึกแล้ว');await loadPending()},
  async tok(d){await updateDoc(doc(db,'users',d.u),{st:'ok',by:U.uid,room:v('g_'+d.u)?v('g_'+d.u)+'/'+v('r_'+d.u):''});flash('ยืนยันครูแล้ว');await loadPending()}
