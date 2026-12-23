@@ -329,13 +329,20 @@ let EDIT=null,CONFP=null;
 const nc=s=>String(s||'').replace(/\s/g,'').toUpperCase(),zeros=u=>u.zeros||[];
 const myReqFor=(sid,code)=>D.reqs.find(r=>r.sid===sid&&P(r.post)&&nc(P(r.post).code)===nc(code));
 const allPass=i=>{const z=zeros(U(i));return z.length>0&&z.every(x=>{const r=myReqFor(i,x.code);return r&&r.pg==='done'})};
-const rselR=(k,cur)=>{const[g,r]=(cur||'').split('/');return `<select id="g${k}" style="flex:1;margin:0" aria-label="ชั้น"><option value="">ไม่ได้เป็นที่ปรึกษา</option>${opts(LV,g)}</select><select id="r${k}" style="flex:1;margin:0" aria-label="ห้อง">${RMS(r)}</select>`};
+const rselR=(k,cur)=>{const[g,r]=(cur||'').split('/');return `<select id="g${k}" style="flex:1;margin:0" aria-label="ชั้น" onchange="$('r${k}').style.display=this.value?'':'none'"><option value="">ไม่ได้เป็นที่ปรึกษา</option>${opts(LV,g)}</select><select id="r${k}" style="flex:1;margin:0;${g?'':'display:none'}" aria-label="ห้อง">${RMS(r)}</select>`};
 const rmBoxT=i=>CONF===i?`<div class="card" style="border-color:var(--red)"><b class="b-bad">นำ ${esc(U(i).name)} ออกจากระบบ?</b><div class="mute">บัญชี โพสต์รายวิชา คำร้อง และงานที่นักเรียนส่งในโพสต์ของครูคนนี้จะถูกลบทั้งหมด และกู้คืนไม่ได้</div><div class="row" style="margin-top:10px"><button class="btn bad" onclick="act('rmT','${i}')">ยืนยันนำออก</button><button class="btn alt" onclick="CONF=null;render()">ยกเลิก</button></div></div>`:'';
 function stuCard(i,me){const s=U(i),a=D.reqs.filter(r=>r.sid===i),z=zeros(s),ok=allPass(i);
  const decl=z.map(x=>{const r=myReqFor(i,x.code);return `<div class="tk row"><span style="flex:1">${esc(x.code)} ${esc(x.name)}</span>${r?stage(r):badge('ยังไม่ยื่นคำร้อง','b-warn')}</div>`}).join('');
  const other=a.filter(r=>P(r.post)&&!z.some(x=>nc(x.code)===nc(P(r.post).code))).map(r=>{const p=P(r.post);return `<div class="tk row"><span style="flex:1">${p.code} ${esc(p.name)} <span class="mute">${esc(U(p.t).name)}</span></span>${stage(r)}</div>`}).join('');
  return fold('s'+i,`<b style="flex:1">${esc(s.name)}</b><span class="mute">${s.room}</span>${z.length?badge(ok?'แก้ 0 ครบ '+z.length+' วิชา':'ติด '+z.length+' วิชา',ok?'b-ok':''):badge('ยังไม่ระบุวิชา','b-warn')}`,
- `<div class="row"><div class="mute" style="flex:1">เลขที่ ${s.no??'-'} เลขประจำตัว ${i}, ${esc(s.email||'-')}${s.by&&U(s.by).name?', ยืนยันโดย '+esc(U(s.by).name):''}</div>${moveMenu(i,me)}</div>${rmBox(i)}<div class="note" style="margin:8px 0">ติด ${z.length} วิชา, ยื่นแก้แล้ว ${z.filter(x=>myReqFor(i,x.code)).length} วิชา, ผ่านแล้ว ${z.filter(x=>{const r=myReqFor(i,x.code);return r&&r.pg==='done'}).length} วิชา</div><div class="sub">วิชาที่ติด 0 (นักเรียนระบุ)</div>${decl||'<div class="mute">นักเรียนยังไม่ได้ระบุ</div>'}${other?'<div class="sub">คำร้องวิชาอื่น</div>'+other:''}`)}
+ `<div class="row"><div class="mute" style="flex:1">เลขที่ ${s.no??'-'} เลขประจำตัว ${i}, ${esc(s.email||'-')}${s.by&&U(s.by).name?', ยืนยันโดย '+esc(U(s.by).name):''}</div>${moveMenu2(i)}</div>${rmBox(i)}<div class="note" style="margin:8px 0">ติด ${z.length} วิชา, ยื่นแก้แล้ว ${z.filter(x=>myReqFor(i,x.code)).length} วิชา, ผ่านแล้ว ${z.filter(x=>{const r=myReqFor(i,x.code);return r&&r.pg==='done'}).length} วิชา</div><div class="sub">วิชาที่ติด 0 (นักเรียนระบุ)</div>${decl||'<div class="mute">นักเรียนยังไม่ได้ระบุ</div>'}${other?'<div class="sub">คำร้องวิชาอื่น</div>'+other:''}`)}
+const moveMenu2=i=>{const[g,r]=(U(i).room||'ม.1/1').split('/');return `<details class="more"><summary aria-label="ตัวเลือกเพิ่มเติม">⋯</summary><div class="menu"><div class="mute">ย้ายนักเรียนไปห้อง</div><select id="mvg${i}">${opts(LV,g)}</select><select id="mvr${i}">${RMS(r)}</select><button class="btn alt sm" onclick="moveStu('${i}')">ย้ายห้อง</button><hr class="sep"><button class="btn bad sm" onclick="act('askrm','${i}')">นำนักเรียนออกจากระบบ</button></div></details>`};
+async function moveStu(id){const me=U(ME),s=U(id),room=val('mvg'+id)+'/'+val('mvr'+id);
+ if(!(me.admin||(me.room&&me.room===s.room)))return flash('ย้ายได้เฉพาะครูที่ปรึกษาของห้องนั้นหรือแอดมิน');if(room===s.room)return flash('นักเรียนอยู่ห้องนี้อยู่แล้ว');
+ const nw='s_'+room.replace('/','-')+'_'+s.no,old='s_'+s.room.replace('/','-')+'_'+s.no;
+ try{if((await FB.getDoc(FB.doc(db,'claims',nw))).exists())return flash('เลขที่ '+s.no+' ของห้อง '+room+' มีนักเรียนอยู่แล้ว');
+  await FB.setDoc(FB.doc(db,'claims',nw),{uid:s._id});await FB.deleteDoc(FB.doc(db,'claims',old)).catch(()=>{})}catch(e){return flash(emsg(e))}
+ s.room=room;OPEN.delete('s'+id);save();render();flash('ย้ายนักเรียนไปห้อง '+room+' แล้ว')}
 const waitCard=i=>{const s=U(i);return `<div class="card"><b>${esc(s.name)}</b><div class="mute">เลขที่ ${s.no??'-'}, เลขประจำตัว ${i}, ${s.room}, ${esc(s.email)}</div><div class="row" style="margin-top:10px"><button class="btn" onclick="act('sok','${i}')">ยืนยัน</button><button class="btn bad" onclick="act('sno','${i}')">ไม่ใช่นักเรียนของฉัน</button></div></div>`};
 function vAdvisor(){const me=U(ME);if(!me.room)return '<p class="mute" style="margin-top:20px">คุณยังไม่ได้เป็นครูที่ปรึกษาห้องใด แอดมินตั้งให้ได้ในหน้าแอดมิน</p>';
  const st=Object.keys(D.users).filter(i=>D.users[i].role==='student'&&D.users[i].room===me.room),ok=st.filter(i=>U(i).st==='ok').sort((a,b)=>(U(a).no||0)-(U(b).no||0)),wait=st.filter(i=>U(i).st==='wait');
@@ -377,15 +384,15 @@ const _act=act;act=function(a,id,x){if(EXTRA[a]){EXTRA[a](id,x);save();render();
  return res};
 function tg(id){const x=$(id);x.type=x.type==='password'?'text':'password'}
 const pwBlock=`<div class="row"><label style="flex:1">รหัสผ่าน<span class="pwf"><input id="pw" type="password" autocomplete="new-password" placeholder="อย่างน้อย 6 ตัว"><button type="button" class="eye" onclick="tg('pw')" aria-label="แสดงรหัสผ่าน">👁</button></span></label><label style="flex:1">ยืนยันรหัสผ่าน<input id="pw2" type="password" autocomplete="new-password"></label></div>`;
-const idHint='<div class="mailbox">📧 ใช้<b>อีเมลโรงเรียน</b>ในการเข้าสู่ระบบ</div>';
+const idHint='';
 const fprev=s=>{s=s.trim();return s.length===5&&!isNaN(s)?'sch'+s+DOMAIN:s.includes('@')?s.toLowerCase():'—'};
 function authView(){const sec=(n,t)=>`<div class="step"><span>${n}</span>${t}</div>`,M=mode==='forgot'?'login':mode;
  const tabs=`<div class="seg">${[['login','เข้าสู่ระบบ'],['reg','สมัครนักเรียน'],['treg','สมัครครู']].map(([m,l])=>`<button class="${M===m?'on':''}" data-a="mode" data-m="${m}">${l}</button>`).join('')}</div>`;
  let b;
  if(mode==='reg')b=sec(1,'ข้อมูลนักเรียน')+`<div class="row"><label style="flex:1">คำนำหน้า<select id="pre">${opts(['เด็กชาย','เด็กหญิง','นาย','นางสาว'])}</select></label><label style="flex:2">ชื่อ-นามสกุล<input id="nm" placeholder="ไม่ต้องใส่คำนำหน้า" autocomplete="name"></label></div><label>เลขประจำตัวนักเรียน (5 หลัก)<input id="sid" inputmode="numeric" maxlength="5" placeholder="เช่น 12345" oninput="$('mail').textContent=(this.value.length===5&&!isNaN(this.value))?'sch'+this.value+DOMAIN:'sch•••••'+DOMAIN"></label><div class="mailbox">📧 อีเมลโรงเรียนของคุณ <b id="mail">sch•••••${DOMAIN}</b><br><span class="mute">ระบบสร้างให้อัตโนมัติ และจะส่งลิงก์ยืนยันไปที่อีเมลนี้</span></div>`+sec(2,'ห้องเรียน')+`<div class="row"><label style="flex:1">ชั้น<select id="g">${opts(LV)}</select></label><label style="flex:1">ห้อง<select id="r">${opts(NUM)}</select></label><label style="flex:1">เลขที่<input id="no" type="number" min="1" max="60" placeholder="1–60"></label></div>`+sec(3,'ตั้งรหัสผ่าน')+pwBlock+btn('regS','สมัครใช้งาน')+'<p class="mute" style="text-align:center">หลังสมัคร ยืนยันอีเมล แล้วรอครูที่ปรึกษาตรวจสอบ</p>';
- else if(mode==='treg')b=sec(1,'ข้อมูลครู')+`<div class="row"><label style="flex:1">คำนำหน้า<select id="pre">${opts(['นาย','นาง','นางสาว','ดร.'])}</select></label><label style="flex:2">ชื่อ-นามสกุล<input id="nm"></label></div>${f('em','อีเมล (ใช้อีเมลใดก็ได้ ใช้เป็นชื่อผู้ใช้)','autocomplete="email"','email')}`+sec(2,'เป็นครูที่ปรึกษาห้อง (ถ้ามี)')+`<div class="row"><select id="g" style="flex:1"><option value="">ไม่ได้เป็นที่ปรึกษา</option>${opts(LV)}</select><select id="r" style="flex:1">${opts(NUM)}</select></div>`+sec(3,'ตั้งรหัสผ่าน')+pwBlock+btn('regT','ส่งข้อมูลสมัคร')+'<p class="mute" style="text-align:center">แอดมินจะตรวจสอบก่อนจึงเข้าใช้งานได้</p>';
- else if(mode==='forgot')b=sec('🔑','ลืมรหัสผ่าน')+idHint+f('id','อีเมลโรงเรียน','autocomplete="username" inputmode="email" placeholder="อีเมลโรงเรียน" oninput="$(\'fmail\').textContent=fprev(this.value)"')+'<div class="mailbox">📧 ลิงก์ตั้งรหัสผ่านใหม่จะส่งไปที่ <b id="fmail">—</b></div>'+btn('forgot','ส่งลิงก์ตั้งรหัสผ่านใหม่')+'<p class="mute">ตรวจในจดหมายขยะด้วย</p>'+lnk('login','กลับไปเข้าสู่ระบบ');
- else b=idHint+f('id','อีเมลโรงเรียน','autocomplete="username" inputmode="email" placeholder="อีเมลโรงเรียน"')+`<label>รหัสผ่าน<span class="pwf"><input id="pw" type="password" autocomplete="current-password"><button type="button" class="eye" onclick="tg('pw')" aria-label="แสดงรหัสผ่าน">👁</button></span></label>`+btn('login','เข้าสู่ระบบ')+lnk('forgot','ลืมรหัสผ่าน?');
+ else if(mode==='treg')b=sec(1,'ข้อมูลครู')+`<div class="row"><label style="flex:1">คำนำหน้า<select id="pre">${opts(['นาย','นาง','นางสาว','ดร.'])}</select></label><label style="flex:2">ชื่อ-นามสกุล<input id="nm"></label></div>${f('em','อีเมล (ใช้อีเมลใดก็ได้ ใช้เป็นชื่อผู้ใช้)','autocomplete="email"','email')}`+sec(2,'เป็นครูที่ปรึกษาห้อง (ถ้ามี)')+`<div class="row"><select id="g" style="flex:1" onchange="$('r').style.display=this.value?'':'none'"><option value="">ไม่ได้เป็นที่ปรึกษา</option>${opts(LV)}</select><select id="r" style="flex:1;display:none">${opts(NUM)}</select></div>`+sec(3,'ตั้งรหัสผ่าน')+pwBlock+btn('regT','ส่งข้อมูลสมัคร')+'<p class="mute" style="text-align:center">แอดมินจะตรวจสอบก่อนจึงเข้าใช้งานได้</p>';
+ else if(mode==='forgot')b=sec('🔑','ลืมรหัสผ่าน')+idHint+f('id','อีเมล','autocomplete="username" inputmode="email" placeholder="อีเมล" oninput="$(\'fmail\').textContent=fprev(this.value)"')+'<div class="mailbox">📧 ลิงก์ตั้งรหัสผ่านใหม่จะส่งไปที่ <b id="fmail">—</b></div>'+btn('forgot','ส่งลิงก์ตั้งรหัสผ่านใหม่')+'<p class="mute">ตรวจในจดหมายขยะด้วย</p>'+lnk('login','กลับไปเข้าสู่ระบบ');
+ else b=idHint+f('id','อีเมล','autocomplete="username" inputmode="email" placeholder="อีเมล"')+`<label>รหัสผ่าน<span class="pwf"><input id="pw" type="password" autocomplete="current-password"><button type="button" class="eye" onclick="tg('pw')" aria-label="แสดงรหัสผ่าน">👁</button></span></label>`+btn('login','เข้าสู่ระบบ')+lnk('forgot','ลืมรหัสผ่าน?');
  return `<div class="card auth">${hero('ระบบยื่นคำร้องและติดตามการแก้ 0')}${tabs}${b}</div>`}
 
 // ===== หน้านักเรียนแบบแยกแถบ =====
@@ -430,21 +437,36 @@ async function mkstu(){const sid=val('ai'),n=val('an'),no=+val('ano'),pw=$('ap')
 // ===== แถบหน้านักเรียนเหมือนของครู =====
 function setStab(k){STAB=k;ZEDIT=null;render();scrollTo(0,0)}
 function renderApp(){const u=ME&&D.users[ME],t=u&&u.role==='teacher';
- const tabs=t?(u.adminOnly?[]:TABS).concat(u.admin?[['admin','🛡️ แอดมิน']]:[]):[['posts','📢 ประกาศแก้ 0'],['mine','✅ ที่สมัครแล้ว'],['zero','📚 วิชาที่ติด 0']],cur=t?role:STAB;
+ const tabs=t?(u.adminOnly?[]:TABS).concat(u.admin?[['admin','🛡️ แอดมิน']]:[]):[['posts','📢 ประกาศแก้ 0'],['mine','✅ ที่สมัครแล้ว'],['zero','📚 วิชาที่ติด 0'],['profile','👤 โปรไฟล์']],cur=t?role:STAB;
  $('nav').innerHTML=tabs.map(([k,l])=>`<button class="${k===cur?'on':''}" onclick="${t?`setRole('${k}')`:`setStab('${k}')`}">${l}</button>`).join('')+'<button style="flex:0" onclick="logout()">ออก</button>';
  $('nav').style.display='';$('who').textContent=u.name;
- $('view').innerHTML=t?(role==='profile'?vProfile():role==='admin'&&u.admin?vAdmin():role==='advisor'?vAdvisor():vTeacher()):vStudent()}
+ $('view').innerHTML=t?(role==='profile'?vProfile():role==='admin'&&u.admin?vAdmin():role==='advisor'?vAdvisor():vTeacher()):STAB==='profile'?vMe():vStudent()}
 function vStudent(){const me=U(ME),L=me.room.split('/')[0],mine=D.reqs.filter(r=>r.sid===ME&&P(r.post)),used=new Set(mine.filter(r=>r.st!=='rejected').map(r=>r.post)),open=D.posts.filter(p=>p.lvl===L&&p.start<=today&&p.close>=today&&!used.has(p.id)),z=zeros(me);
  return `<div class="mute" style="margin-top:6px">${esc(me.name)}, เลขประจำตัว ${ME}, ห้อง ${me.room}</div>`
  +stats([['ประกาศให้สมัคร',open.length],['สมัครแล้ว',mine.length],['กำลังแก้',cnt(mine,r=>r.st==='approved'&&r.pg!=='done')],['ผ่านแล้ว',cnt(mine,r=>r.pg==='done')]])
  +(STAB==='mine'?mineTab(mine):STAB==='zero'?zeroTab(z,open):postsTab(open))}
 
+// ===== โปรไฟล์ และลบบัญชีตัวเอง =====
+let DELME=false;
+const delBox=()=>`<h2>ลบบัญชี</h2><div class="card" style="border-color:var(--red)">${DELME?`<b class="b-bad">ลบบัญชีของฉันถาวร?</b><div class="mute">${U(ME).role==='student'?'ข้อมูลบัญชี คำร้อง และงานที่ส่งของคุณจะถูกลบทั้งหมด':'ข้อมูลบัญชี โพสต์รายวิชาของคุณ รวมถึงคำร้องและงานที่นักเรียนส่งในโพสต์เหล่านั้นจะถูกลบทั้งหมด'} และกู้คืนไม่ได้</div><label>ใส่รหัสผ่านเพื่อยืนยัน<input id="dpw" type="password" autocomplete="current-password"></label><div class="row"><button class="btn bad" onclick="deleteMe()">ยืนยันลบบัญชี</button><button class="btn alt" onclick="DELME=false;render()">ยกเลิก</button></div>`:'<p class="mute">ลบบัญชีและข้อมูลของคุณออกจากระบบ</p><button class="btn bad" onclick="DELME=true;render()">ลบบัญชีของฉัน</button>'}</div>`;
+function vMe(){const u=U(ME);return `<h2>โปรไฟล์ของฉัน</h2><div class="card"><b>${esc(u.name)}</b><div class="mute">เลขประจำตัว ${ME}<br>ห้อง ${u.room} เลขที่ ${u.no??'-'}<br>อีเมล ${esc(u.email||'-')}</div></div>`+delBox()}
+const _vProf=vProfile;vProfile=function(){return _vProf()+delBox()};
+async function deleteMe(){const pw=$('dpw').value,me=U(ME);if(!pw)return flash('ใส่รหัสผ่านเพื่อยืนยัน');
+ if(me.admin&&!Object.values(D.users).some(u=>u.admin&&u._id&&u._id!==UID&&!u._stub))return flash('ต้องมีแอดมินคนอื่นก่อน จึงลบบัญชีแอดมินคนสุดท้ายได้');
+ try{await FB.reauthenticateWithCredential(AU,FB.EmailAuthProvider.credential(AU.email,pw))}catch(e){return flash('รหัสผ่านไม่ถูกต้อง')}
+ try{const del=(c,id)=>FB.deleteDoc(FB.doc(db,c,String(id)));
+  for(const r of D.reqs.filter(r=>r.uid===UID||r.tu===UID))await del('requests',r.id);
+  for(const p of D.posts.filter(p=>p.t===UID))await del('posts',p.id);
+  if(me.role==='student')for(const k of claimIds(stripP(me.name),me.room,me.no))await del('claims',k);
+  await del('users',UID);await FB.deleteUser(AU)}catch(e){return flash(emsg(e))}
+ DELME=false;flash('ลบบัญชีแล้ว')}
+
 </script>
 <script type="module">
 import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,deleteUser} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,deleteField,collection,query,where,getDocs,serverTimestamp,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-window.FB={initializeApp,deleteApp,getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,deleteField,collection,query,where,getDocs,serverTimestamp,writeBatch,deleteUser};
+window.FB={initializeApp,deleteApp,getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,deleteField,collection,query,where,getDocs,serverTimestamp,writeBatch,deleteUser,reauthenticateWithCredential,EmailAuthProvider};
 window.__zt=1;boot();
 </script>
 </body></html>
